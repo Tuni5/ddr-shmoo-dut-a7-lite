@@ -1,0 +1,35 @@
+# Archives
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Vivado scratch
+.Xil/
+*.jou
+*.backup.log
+clockInfo.txt
+
+# Editor / OS
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Build folders (tens of MB each): keep only small evidence files
+/builds/**
+!/builds/**/
+!/builds/*/build_info.json
+!/builds/*/boot.log
+!/builds/*/csr.csv
+!/builds/*/csr.json
+!/builds/*/software/include/generated/sdram_phy.h
+!/builds/*/gateware/microphase_a7_lite.xdc
+!/builds/*/gateware/microphase_a7_lite_timing.rpt
+!/builds/*/gateware/microphase_a7_lite_utilization_place.rpt
+!/builds/*/gateware/microphase_a7_lite_power.rpt
+!/builds/*/gateware/microphase_a7_lite_drc.rpt
+!/builds/*/gateware/microphase_a7_lite_route_status.rpt
