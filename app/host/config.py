@@ -4,6 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # ...\ddr-shmoo-dut-a7-lite\app
 RUNS_DIR = ROOT / "runs"
+SIM_RUNS_DIR = RUNS_DIR / "sim"        # simulator runs, kept apart so they never mix into board results
+ARCHIVE = "_archive"                   # "Archive" in the GUI moves runs into <runs dir>\_archive\
 UI_DIR = ROOT / "ui"
 
 # The LiteX build this host talks to. csr.csv must come from the same build as the bitstream.
@@ -12,6 +14,10 @@ BUILD_DIR = BUILDS_DIR / "bist_800"
 CSR_CSV = BUILD_DIR / "csr.csv"
 # BIOS boot log with the read-leveling lines; first one found wins.
 BOOT_LOGS = (ROOT / "boot.log", BUILD_DIR / "boot.log")
+
+# Vivado for loading bitstreams from the app ("All rates"). Override with the environment variable VIVADO_BAT.
+import os as _os
+VIVADO_BAT = _os.environ.get("VIVADO_BAT", r"C:\AMDDesignTools\2026.1\Vivado\bin\vivado.bat")
 
 # Notes per data rate shown in the Shmoo tab (memtest result etc.); edit freely.
 RATE_NOTES = RUNS_DIR / "rate_notes.json"

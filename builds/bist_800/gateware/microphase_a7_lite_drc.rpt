@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Thu Dec 10 13:18:01 2026
+| Date         : Sat Dec 12 18:44:15 2026
 | Host         : CC-Desktop running 64-bit major release  (build 9200)
 | Command      : report_drc -file microphase_a7_lite_drc.rpt
 | Design       : microphase_a7_lite
@@ -24,17 +24,15 @@ Table of Contents
       Design limits: <entire design considered>
            Ruledeck: default
              Max checks: <unlimited>
-             Checks found: 16
-+-------------+----------+-------------------------------------------------------------+--------+
-| Rule        | Severity | Description                                                 | Checks |
-+-------------+----------+-------------------------------------------------------------+--------+
-| BUFC-1      | Warning  | Input Buffer Connections                                    | 2      |
-| CFGBVS-1    | Warning  | Missing CFGBVS and CONFIG_VOLTAGE Design Properties         | 1      |
-| DPIP-1      | Warning  | Input pipelining                                            | 8      |
-| DPOP-2      | Warning  | MREG Output pipelining                                      | 3      |
-| PDRC-153    | Warning  | Gated clock check                                           | 1      |
-| PLHOLDVIO-2 | Warning  | Non-Optimal connections which could lead to hold violations | 1      |
-+-------------+----------+-------------------------------------------------------------+--------+
+             Checks found: 14
++----------+----------+-----------------------------------------------------+--------+
+| Rule     | Severity | Description                                         | Checks |
++----------+----------+-----------------------------------------------------+--------+
+| BUFC-1   | Warning  | Input Buffer Connections                            | 2      |
+| CFGBVS-1 | Warning  | Missing CFGBVS and CONFIG_VOLTAGE Design Properties | 1      |
+| DPIP-1   | Warning  | Input pipelining                                    | 8      |
+| DPOP-2   | Warning  | MREG Output pipelining                              | 3      |
++----------+----------+-----------------------------------------------------+--------+
 
 2. REPORT DETAILS
 -----------------
@@ -114,17 +112,6 @@ Related violations: <none>
 DPOP-2#3 Warning
 MREG Output pipelining  
 DSP VexRiscv/execute_to_memory_MUL_LL_reg multiplier stage VexRiscv/execute_to_memory_MUL_LL_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
-Related violations: <none>
-
-PDRC-153#1 Warning
-Gated clock check  
-Net crg_clkin_signal is a gated clock net sourced by a combinational pin clk50_inst/O, cell clk50_inst. This is not good design practice and will likely impact performance. For SLICE registers, for example, use the CE pin to control the loading of data.
-Related violations: <none>
-
-PLHOLDVIO-2#1 Warning
-Non-Optimal connections which could lead to hold violations  
-A LUT clk50_inst is driving clock pin of 8 cells. This could lead to large hold time violations. Involved cells are:
-FDCE, FDCE_1, FDCE_2, FDCE_3, FDCE_4, FDCE_5, FDCE_6, FDCE_7
 Related violations: <none>
 
 

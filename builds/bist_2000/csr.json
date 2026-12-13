@@ -477,7 +477,7 @@
         "config_cpu_name": "vexriscv",
         "config_cpu_human_name": "VexRiscv",
         "config_cpu_nop": "nop",
-        "config_identifier": "ddr-shmoo on A7-Lite with BIST and XADC 2026-12-10 12:53:20",
+        "config_identifier": "ddr-shmoo on A7-Lite with BIST and XADC 2026-12-12 15:41:23",
         "config_csr_data_width": 32,
         "config_csr_alignment": 32,
         "config_csr_ordering_big": null,

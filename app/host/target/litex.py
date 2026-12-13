@@ -114,6 +114,15 @@ class LitexTarget:
                 self.log_source = str(p)
                 break
         self._ident = self._read_ident()
+        if self._ident.startswith("(identifier not readable"):
+            try:
+                self.wb.close()
+            except Exception:
+                pass
+            raise ConnectionError(
+                "no LiteX answers on the board. Load a bitstream first (2_program.bat <rate>), "
+                "or do not connect and use 'Measure all rates', which loads the bitstreams itself. "
+                "After this error restart 3_server.bat. " + self._ident)
         expected = getattr(self.wb.constants, "config_identifier", None)
         self.ident_ok = expected is None or self._ident == expected
 
@@ -136,7 +145,8 @@ class LitexTarget:
         rate = int(round(sys_clk * 8))            # 1:4 PHY, DDR: 8 transfers per sys clock
         return {"ident": self._ident, "board": config.BOARD, "sys_clk_mhz": round(sys_clk, 2),
                 "rate_mts": rate, "ui_ps": round(1e6 / rate, 1), "tap_ps": config.TAP_PS,
-                "odt_fpga": config.ODT_FPGA, "bitstream": None, "sim": False,
+                "odt_fpga": int(m.group(1)) if (m := re.search(r"\bODT(\d{2})\b", self._ident)) else config.ODT_FPGA,
+                "bitstream": None, "sim": False,
                 "ident_ok": self.ident_ok, "boot_log": self.log_source,
                 "build_dir": self.build_dir.name}
 
@@ -204,9 +214,16 @@ class LitexTarget:
         return count_errors(got, self._pattern(pattern, words, seed), lanes)
 
     def close(self) -> None:
+        """Put drive and taps back. A dead link (no LiteX on the board, bridge gone) must not
+        stop the close: then there is nothing to put back anyway."""
         try:
             if self.drive != MR1_BUILD_DRIVE:
                 self.set_drive(MR1_BUILD_DRIVE)
             self.restore()
+        except Exception:
+            pass
         finally:
-            self.wb.close()
+            try:
+                self.wb.close()
+            except Exception:
+                pass

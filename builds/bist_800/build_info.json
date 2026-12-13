@@ -14,11 +14,11 @@
     "command": {
         "python": "/usr/bin/python3",
         "argv": [
-            "/sessions/rcw-01uzbobovwftnljwyny5bqbn/mnt/ddr-shmoo-dut-S25/app/tools/a7lite_build.py",
+            "/sessions/rcw-01uzbobovwftnljwyny5bqbn/mnt/ddr-shmoo-dut-a7-lite/app/tools/a7lite_build.py",
             "--variant",
             "35t",
             "--sys-clk-freq",
-            "100e6",
+            "100.000000e6",
             "--uart-name",
             "crossover+uartbone",
             "--uart-baudrate",
@@ -32,11 +32,11 @@
             "--csr-csv",
             "csr.csv"
         ],
-        "cwd": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800"
+        "cwd": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800"
     },
     "platform": {
         "name": "microphase_a7_lite",
-        "device": "xc7a35t-fgg484-1",
+        "device": "xc7a35tfgg484-1",
         "toolchain": "XilinxVivadoToolchain"
     },
     "soc": {
@@ -46,22 +46,22 @@
         "cpu_variant": "standard"
     },
     "files": {
-        "output_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800",
-        "gateware_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/gateware",
-        "software_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/software",
-        "csr_csv": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/csr.csv",
-        "csr_json": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/csr.json",
+        "output_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800",
+        "gateware_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/gateware",
+        "software_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/software",
+        "csr_csv": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/csr.csv",
+        "csr_json": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/csr.json",
         "csr_svd": null,
-        "build_log": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/litex.log",
-        "bitstream": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/gateware/microphase_a7_lite.bit",
-        "bios": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_800/software/bios/bios.bin",
+        "build_log": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/litex.log",
+        "bitstream": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/gateware/microphase_a7_lite.bit",
+        "bios": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800/software/bios/bios.bin",
         "analyzer_csv": null
     },
     "build": {
         "run": false,
         "status": "succeeded",
-        "started": "2026-12-10T12:05:40",
-        "finished": "2026-12-10T12:05:41",
-        "duration_s": 1.3
+        "started": "2026-12-12T15:37:20",
+        "finished": "2026-12-12T15:37:21",
+        "duration_s": 1.6
     }
 }

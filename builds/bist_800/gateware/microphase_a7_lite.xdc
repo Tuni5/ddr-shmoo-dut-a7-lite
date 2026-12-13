@@ -325,4 +325,4 @@ set_max_delay 2 -quiet -from [get_pins -filter {REF_PIN_NAME == C} -of_objects [
 
 set_clock_groups -group [get_clocks -of [get_nets dna_clk]] -group [get_clocks -of [get_nets sys_clk]] -asynchronous
 
-set_clock_groups -group [get_clocks -of [get_nets sys_clk]] -group [get_clocks -of [get_nets crg_clkin_signal]] -asynchronous
+set_clock_groups -group [get_clocks -of [get_nets sys_clk]] -group [get_clocks -of [get_nets crg_s7mmcm_clkin_signal]] -asynchronous

@@ -1,0 +1,18 @@
+{
+ "stamp": "20261212-165025",
+ "board": "A7-Lite 35T",
+ "options": {
+  "mib": 64,
+  "host": true
+ },
+ "results": [
+  {
+   "rate": 800,
+   "build": "bist_800",
+   "time": "16:50:25",
+   "wns_ns": 0.489,
+   "note": "load failed",
+   "programmed": false
+  }
+ ]
+}

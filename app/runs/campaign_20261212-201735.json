@@ -1,0 +1,169 @@
+{
+ "stamp": "20261212-201735",
+ "board": "A7-Lite 35T",
+ "options": {
+  "mib": 64,
+  "host": true
+ },
+ "results": [
+  {
+   "rate": 800,
+   "key": "800",
+   "odt": 40,
+   "build": "bist_800",
+   "time": "20:17:37",
+   "wns_ns": 0.489,
+   "note": "BIOS memtest OK \u00b7 BIST 3x64 MiB OK \u00b7 load window 12 taps / 13 taps \u00b7 58 \u00b0C",
+   "programmed": true,
+   "boot": true,
+   "trained": {
+    "0": {
+     "tap": 8,
+     "bitslip": 2
+    },
+    "1": {
+     "tap": 8,
+     "bitslip": 2
+    }
+   },
+   "bios_memtest": "OK",
+   "temp_c": 58.44,
+   "vccint": 1.0034,
+   "vccaux": 1.8018,
+   "bist_memtest": "OK",
+   "read_gbps": 1.38,
+   "bist_csv": "bist_800_20261212-202304.csv",
+   "bist_windows": {
+    "0": [
+     2,
+     13,
+     12
+    ],
+    "1": [
+     2,
+     14,
+     13
+    ]
+   },
+   "host_run": "20261212-202313",
+   "host_windows": {
+    "0": [
+     2,
+     14,
+     13
+    ],
+    "1": [
+     2,
+     15,
+     14
+    ]
+   }
+  },
+  {
+   "rate": 800,
+   "key": "800_odt50",
+   "odt": 50,
+   "build": "bist_800_odt50",
+   "time": "20:23:27",
+   "wns_ns": 0.537,
+   "note": "ODT 50 \u03a9 \u00b7 BIOS memtest OK \u00b7 BIST 3x64 MiB OK \u00b7 load window 12 taps / 11 taps \u00b7 56 \u00b0C",
+   "programmed": true,
+   "boot": true,
+   "trained": {
+    "0": {
+     "tap": 24,
+     "bitslip": 3
+    },
+    "1": {
+     "tap": 24,
+     "bitslip": 3
+    }
+   },
+   "bios_memtest": "OK",
+   "temp_c": 56.11,
+   "vccint": 1.0042,
+   "vccaux": 1.8018,
+   "bist_memtest": "OK",
+   "read_gbps": 1.38,
+   "bist_csv": "bist_800_odt50_20261212-202853.csv",
+   "bist_windows": {
+    "0": [
+     18,
+     29,
+     12
+    ],
+    "1": [
+     19,
+     29,
+     11
+    ]
+   },
+   "host_run": "20261212-202902",
+   "host_windows": {
+    "0": [
+     18,
+     30,
+     13
+    ],
+    "1": [
+     19,
+     30,
+     12
+    ]
+   }
+  },
+  {
+   "rate": 800,
+   "key": "800_odt60",
+   "odt": 60,
+   "build": "bist_800_odt60",
+   "time": "20:29:16",
+   "wns_ns": 0.537,
+   "note": "ODT 60 \u03a9 \u00b7 BIOS memtest OK \u00b7 BIST 3x64 MiB OK \u00b7 load window 12 taps / 13 taps \u00b7 55 \u00b0C",
+   "programmed": true,
+   "boot": true,
+   "trained": {
+    "0": {
+     "tap": 8,
+     "bitslip": 2
+    },
+    "1": {
+     "tap": 8,
+     "bitslip": 2
+    }
+   },
+   "bios_memtest": "OK",
+   "temp_c": 54.75,
+   "vccint": 1.0034,
+   "vccaux": 1.8018,
+   "bist_memtest": "OK",
+   "read_gbps": 1.38,
+   "bist_csv": "bist_800_odt60_20261212-203443.csv",
+   "bist_windows": {
+    "0": [
+     2,
+     13,
+     12
+    ],
+    "1": [
+     2,
+     14,
+     13
+    ]
+   },
+   "host_run": "20261212-203452",
+   "host_windows": {
+    "0": [
+     2,
+     14,
+     13
+    ],
+    "1": [
+     2,
+     14,
+     13
+    ]
+   }
+  }
+ ]
+}

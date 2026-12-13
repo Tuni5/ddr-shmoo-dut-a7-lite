@@ -19,7 +19,7 @@ from pathlib import Path
 from . import config
 from .eye import window
 
-NAME_RE = re.compile(r"^(eye|bist)_(\d{3,4})_.*\.csv$")
+NAME_RE = re.compile(r"^(eye|bist)_(\d{3,4})(?:_odt(\d{2}))?_.*\.csv$")
 
 
 def _num(s):
@@ -43,7 +43,8 @@ def _timing(rpt: str, mtime: float) -> dict:
     return {}
 
 
-def build_facts(rate: int) -> dict:
+def build_facts(rate) -> dict:
+    """rate: 800 or a build key like "800_odt50" (folder builds\\bist_800_odt50)."""
     d = config.BUILDS_DIR / f"build_{rate}"
     if not d.exists():
         d = config.BUILDS_DIR / f"bist_{rate}"
@@ -77,6 +78,8 @@ def csv_files(directory: Path | None = None) -> list[Path]:
 def load_csv(path: Path) -> dict:
     m = NAME_RE.match(path.name)
     kind, rate = m.group(1), int(m.group(2))
+    odt = int(m.group(3) or config.ODT_FPGA)
+    key = f"{rate}_odt{odt}" if m.group(3) else rate
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
     taps = len(rows)
     e = {0: [None] * taps, 1: [None] * taps}
@@ -97,10 +100,10 @@ def load_csv(path: Path) -> dict:
             e[lane][t] = int(v) if v not in ("", None) else None
             bits[lane][t] = b
     ui = round(1e6 / rate, 1)
-    bf = build_facts(rate)
+    bf = build_facts(key)
     build = {"ident": bf.get("ident", "eyescan"), "board": config.BOARD,
              "sys_clk_mhz": bf.get("sys_clk_mhz", round(rate / 8, 3)), "rate_mts": rate, "ui_ps": ui,
-             "tap_ps": config.TAP_PS, "odt_fpga": config.ODT_FPGA, "bitstream": None, "sim": False,
+             "tap_ps": config.TAP_PS, "odt_fpga": odt, "bitstream": None, "sim": False,
              "ident_ok": True, **{k: bf[k] for k in ("wns_ns", "whs_ns", "wpws_ns", "build_dir") if k in bf}}
     lanes = {}
     for lane in (0, 1):

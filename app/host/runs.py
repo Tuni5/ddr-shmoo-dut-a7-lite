@@ -106,12 +106,45 @@ def list_runs(directory: Path | None = None) -> list[dict]:
     views.sort(key=lambda x: x[0], reverse=True)
     out = []
     for _, v in views:
-        out.append({"id": v["id"], "stamp": v["stamp"], "state": v["state"],
+        out.append({"id": v["id"], "stamp": v["stamp"], "state": v["state"], "sim": bool(v["build"].get("sim")),
                     "rate_mts": v["build"]["rate_mts"], "odt": v["build"]["odt_fpga"],
                     "drive": v["settings"]["drive"], "source": v.get("source", "app"),
                     "ident_ok": v["build"].get("ident_ok", True),
                     "label": label(v)})
     return out
+
+
+def run_path(run_id: str, directory: Path) -> Path | None:
+    """File of a run in this directory, or None. Ids are app runs ("20261212-165342") or
+    imported scans ("csv:bist_800_20261210-132916")."""
+    import re
+    if run_id.startswith("csv:"):
+        name = run_id[4:] + ".csv"
+        if not re.fullmatch(r"(eye|bist)_\d{3,4}(_odt\d{2})?_[\w.-]+\.csv", name):
+            return None
+    else:
+        if not re.fullmatch(r"\d{8}-\d{6}(-\d+)?", run_id):
+            return None
+        name = run_id + ".jsonl"
+    p = directory / name
+    return p if p.is_file() else None
+
+
+def archive(run_ids: list[str], directory: Path) -> list[str]:
+    """Move runs into <directory>\\_archive\\ (nothing is deleted). Returns the ids moved."""
+    dest = directory / config.ARCHIVE
+    moved = []
+    for rid in run_ids:
+        p = run_path(rid, directory)
+        if p is None:
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        target = dest / p.name
+        if target.exists():
+            target = dest / f"{p.stem}_{int(time.time())}{p.suffix}"
+        p.replace(target)
+        moved.append(rid)
+    return moved
 
 
 def label(v: dict) -> str:

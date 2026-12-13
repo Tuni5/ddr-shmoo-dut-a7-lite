@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import collections
+import contextlib
 import threading
 import time
 from pathlib import Path
@@ -17,10 +18,17 @@ from pydantic import BaseModel, Field
 from . import config, runs
 from .imports import NAME_RE, load_csv, build_facts, notes
 from .sweep import Sweep
+from .campaign import Campaign, builds as campaign_builds
 from .target import open_target, SIM_RATES, SIM_ODT, SimTarget
 
 app = FastAPI(title="ddr-shmoo")
 RUNS_DIR: Path = config.RUNS_DIR
+
+
+def runs_dir() -> Path:
+    """Board runs in runs\\, simulator runs in runs\\sim\\. Show list, Shmoo and Compare use the
+    folder of the current connection, so simulated numbers never stand next to measured ones."""
+    return config.SIM_RUNS_DIR if isinstance(bench.target, SimTarget) else RUNS_DIR
 
 
 class Bench:
@@ -29,6 +37,7 @@ class Bench:
         self.port = None
         self.lock = threading.Lock()
         self.sweep: Sweep | None = None
+        self.campaign: Campaign | None = None
         self.log = collections.deque(maxlen=400)
         self.telemetry = {}
         self.build = None
@@ -37,7 +46,8 @@ class Bench:
         self.log.append({"t": time.strftime("%H:%M:%S"), "msg": msg})
 
     def busy(self) -> bool:
-        return self.sweep is not None and self.sweep.is_alive()
+        return (self.sweep is not None and self.sweep.is_alive()) or \
+               (self.campaign is not None and self.campaign.is_alive())
 
 
 bench = Bench()
@@ -50,10 +60,13 @@ def _poll():
             try:
                 with bench.lock:
                     bench.telemetry = bench.target.telemetry()
-            except Exception as e:
+            except Exception as e:                # link dead: drop it instead of repeating the error every second
                 bench.telemetry = {}
-                bench.say(f"telemetry: {e}")
-        elif bench.busy() and bench.sweep.steps:
+                bench.say(f"link lost ({e}); disconnected. Restart 3_server.bat if this repeats.")
+                with contextlib.suppress(Exception):
+                    bench.target.close()
+                bench.target, bench.port, bench.build = None, None, None
+        elif bench.busy() and bench.sweep is not None and bench.sweep.steps:
             bench.telemetry = {**bench.telemetry, "temp_c": bench.sweep.steps[-1].get("temp_c")}
 
 
@@ -150,7 +163,7 @@ def run_start(s: RunSettings):
         raise HTTPException(400, "words")
     if s.pattern not in config.PATTERNS or s.drive not in config.DRIVE_OHMS or not (1 <= s.repeats <= 100):
         raise HTTPException(400, "settings")
-    bench.sweep = Sweep(bench.target, bench.lock, s.model_dump(), bench.say, RUNS_DIR)
+    bench.sweep = Sweep(bench.target, bench.lock, s.model_dump(), bench.say, runs_dir())
     bench.sweep.start()
     return status()
 
@@ -162,25 +175,78 @@ def run_stop():
     return status()
 
 
+# ---- all rates in one go -------------------------------------------------------
+class CampaignSettings(BaseModel):
+    rates: list[str]
+    mib: int = 64
+    host: bool = True
+
+
+def _campaign_builds() -> list[dict]:
+    if isinstance(bench.target, SimTarget):          # the simulator's pretend builds
+        return [{"key": str(r), "rate": r, "odt": bench.target.odt, "dir": "sim", "bit": True, "wns_ns": None,
+                 "boot_log": False} for r in SIM_RATES]
+    return campaign_builds()
+
+
+@app.get("/api/campaign/builds")
+def campaign_build_list():
+    return _campaign_builds()
+
+
+@app.post("/api/campaign/start")
+def campaign_start(s: CampaignSettings):
+    if bench.busy():
+        raise HTTPException(409, "run active")
+    have = {b["key"] for b in _campaign_builds()}
+    rates = [r for r in s.rates if r in have]
+    if not rates:
+        raise HTTPException(400, "no rate selected")
+    if not (1 <= s.mib <= 256):
+        raise HTTPException(400, "MiB per tap: 1 to 256")
+    bench.sweep = None
+    bench.campaign = Campaign(bench, rates, {"mib": s.mib, "host": s.host})
+    bench.campaign.start()
+    return status()
+
+
+@app.post("/api/campaign/stop")
+def campaign_stop():
+    if bench.campaign is not None and bench.campaign.is_alive():
+        bench.campaign.stop_flag.set()
+    return status()
+
+
 @app.get("/api/runs")
 def runs_list():
-    return runs.list_runs(RUNS_DIR)
+    return runs.list_runs(runs_dir())
+
+
+class Archive(BaseModel):
+    ids: list[str]
+
+
+@app.post("/api/runs/archive")
+def runs_archive(a: Archive):
+    """Move runs to runs\\_archive\\ (or runs\\sim\\_archive\\). Nothing is deleted."""
+    if bench.busy():
+        raise HTTPException(409, "run active")
+    d = runs_dir()
+    moved = runs.archive(a.ids, d)
+    if moved:
+        bench.say(f"archived {len(moved)} run(s) to {d.name if d != RUNS_DIR else 'runs'}\\{config.ARCHIVE}")
+    return {"moved": moved}
 
 
 @app.get("/api/runs/{run_id}")
 def run_get(run_id: str):
     if bench.sweep and bench.sweep.run_id == run_id and bench.sweep.header:
         return bench.sweep.view()
-    if run_id.startswith("csv:"):
-        name = run_id[4:] + ".csv"
-        p = RUNS_DIR / name
-        if "/" in name or "\\" in name or not p.exists() or not NAME_RE.match(name):
-            raise HTTPException(404, "no such scan")
-        return load_csv(p)
-    p = RUNS_DIR / f"{run_id}.jsonl"
-    if not p.exists() or "/" in run_id:
-        raise HTTPException(404, "no such run")
-    return runs.load(p)
+    for d in (runs_dir(), RUNS_DIR, config.SIM_RUNS_DIR):
+        p = runs.run_path(run_id, d)
+        if p is not None:
+            return load_csv(p) if run_id.startswith("csv:") else runs.load(p)
+    raise HTTPException(404, "no such run")
 
 
 @app.get("/api/status")
@@ -198,6 +264,7 @@ def status():
         "trained": bench.target.trained() if bench.target is not None else {},
         "board": bench.telemetry,
         "run": run,
+        "campaign": bench.campaign.status() if bench.campaign is not None else {"state": "idle"},
         "log": list(bench.log)[-120:],
         "sim_builds": {"rates": SIM_RATES, "odt": SIM_ODT},
     }
@@ -209,10 +276,10 @@ def rates():
     out = {}
     if config.BUILDS_DIR.exists():
         for d in list(config.BUILDS_DIR.glob("build_*")) + list(config.BUILDS_DIR.glob("bist_*")):
-            try:
-                r = int(d.name.split("_")[1])
-            except ValueError:
+            parts = d.name.split("_")
+            if len(parts) != 2 or not parts[1].isdigit():      # bist_800_odt50, bist_800_1210: not the rate's main build
                 continue
+            r = int(parts[1])
             out.setdefault(str(r), build_facts(r))
     for r, n in notes().items():
         out.setdefault(str(r), {})["note"] = n

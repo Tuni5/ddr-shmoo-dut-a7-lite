@@ -1,8 +1,9 @@
 """Simulated board. Invented numbers, only for the GUI and the run logic.
 
-The eye is a bit time minus deterministic closure, with Gaussian edges. Closure grows with
-the data rate; drive strength and FPGA termination shift it a little. None of this is a
-claim about the real board.
+The eye is a bit time minus a fixed closure, with Gaussian edges. The closure is set loosely to
+what the A7-Lite showed on 10.12.2026 (about 270 ps missing per bit at 800 and at 2000 MT/s,
+lane 1 a little narrower, drive strength without effect). The termination values are invented.
+It is still a simulator: nothing here is a measurement.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import time
 from .. import config
 
 # Builds the simulator can pretend to be: data rate (MT/s) and FPGA input termination (ohm).
-SIM_RATES = (600, 667, 800, 900, 1000)
+SIM_RATES = (700, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400)   # the grid of the real builds
 SIM_ODT = (40, 50, 60)
 
 
@@ -25,7 +26,7 @@ def _q(x: float) -> float:
 class SimTarget:
     name = "SIM"
 
-    def __init__(self, rate_mts: int = 800, odt_fpga: int = 50, seed: int | None = None):
+    def __init__(self, rate_mts: int = 800, odt_fpga: int = 40, seed: int | None = None):
         self.rate = rate_mts
         self.odt = odt_fpga
         self.drive = 34
@@ -81,11 +82,11 @@ class SimTarget:
     def _ber(self, lane: int, tap: int) -> float:
         ui = 1e6 / self.rate
         center_ps = (20.4 if lane == 0 else 20.1) * config.TAP_PS
-        closure = 330 + 0.55 * (self.rate - 800)          # ISI and skew, ps
-        closure += {34: 0, 40: 25}[self.drive]
-        closure += {40: 18, 50: 0, 60: 45}[self.odt]
-        closure += 12 if lane == 1 else 0
-        sigma = 22 + 0.02 * (self.rate - 600)
+        closure = 70.0                                    # set so the host-scan windows in whole taps match the A7-Lite
+        closure += {34: 0, 40: 0}[self.drive]             # measured: no difference
+        closure += {40: 0, 50: 10, 60: 25}[self.odt]      # invented
+        closure += 35 if lane == 1 else 0
+        sigma = 12.0
         left = center_ps - ui / 2 + closure / 2
         right = center_ps + ui / 2 - closure / 2
         p = tap * config.TAP_PS

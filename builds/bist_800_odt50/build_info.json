@@ -1,0 +1,67 @@
+{
+    "version": 1,
+    "litex": {
+        "git_revision": "9683f8883",
+        "repositories": {
+            "litedram": "17c5b51",
+            "liteeth": "9544281",
+            "liteiclink": "9ebb1cd",
+            "litex": "9683f8883",
+            "litex_boards": "7e945c83",
+            "migen": "4c2ae8d"
+        }
+    },
+    "command": {
+        "python": "/usr/bin/python3",
+        "argv": [
+            "/sessions/rcw-01uzbobovwftnljwyny5bqbn/mnt/ddr-shmoo-dut-a7-lite/app/tools/a7lite_build.py",
+            "--variant",
+            "35t",
+            "--sys-clk-freq",
+            "100.000000e6",
+            "--uart-name",
+            "crossover+uartbone",
+            "--uart-baudrate",
+            "460800",
+            "--l2-size",
+            "0",
+            "--build",
+            "--no-compile-gateware",
+            "--output-dir",
+            ".",
+            "--csr-csv",
+            "csr.csv"
+        ],
+        "cwd": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50"
+    },
+    "platform": {
+        "name": "microphase_a7_lite",
+        "device": "xc7a35tfgg484-1",
+        "toolchain": "XilinxVivadoToolchain"
+    },
+    "soc": {
+        "build_name": "microphase_a7_lite",
+        "sys_clk_freq": 100000000,
+        "cpu_type": "vexriscv",
+        "cpu_variant": "standard"
+    },
+    "files": {
+        "output_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50",
+        "gateware_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/gateware",
+        "software_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/software",
+        "csr_csv": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/csr.csv",
+        "csr_json": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/csr.json",
+        "csr_svd": null,
+        "build_log": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/litex.log",
+        "bitstream": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/gateware/microphase_a7_lite.bit",
+        "bios": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_800_odt50/software/bios/bios.bin",
+        "analyzer_csv": null
+    },
+    "build": {
+        "run": false,
+        "status": "succeeded",
+        "started": "2026-12-12T18:55:01",
+        "finished": "2026-12-12T18:55:02",
+        "duration_s": 1.5
+    }
+}

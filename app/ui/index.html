@@ -45,6 +45,14 @@
   .seg button { flex: 1; border: 0; background: var(--field); color: var(--text); padding: 5px 0; cursor: pointer; border-right: 1px solid var(--line); }
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--accent); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips button { border: 1px solid var(--line); background: var(--field); color: var(--text); border-radius: 5px; padding: 3px 7px; cursor: pointer; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips button:disabled { opacity: .55; cursor: default; }
+  .chips button.nobit { opacity: .35; text-decoration: line-through; }
+  .camp { font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .camp div { padding: 2px 0; border-top: 1px solid var(--grid); }
+  .camp b { display: inline-block; min-width: 38px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; margin-top: 14px; }
   .btn.ghost { background: var(--field); color: var(--text); border-color: var(--line); font-weight: 500; margin-top: 6px; }
@@ -70,6 +78,14 @@
   .cell { font: 12px/1.5 var(--mono); background: var(--well); border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-height: 92px; }
   .muted { color: var(--muted); }
   .runs { max-height: 220px; overflow: auto; margin-top: 4px; }
+  .runs .day { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 8px 6px 3px; cursor: default; }
+  .runs .day:hover { background: none; }
+  .runs .x { float: right; visibility: hidden; color: var(--muted); padding: 0 4px; border-radius: 4px; }
+  .runs div:hover .x, .runs .day .x { visibility: visible; }
+  .runs .x:hover { color: var(--fail); background: var(--well); }
+  .runs .src { display: inline-block; min-width: 36px; color: var(--muted); }
+  .runs .rt { display: inline-block; min-width: 40px; }
+  .runs [data-id] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .runs div { padding: 5px 6px; border-radius: 5px; cursor: pointer; font-variant-numeric: tabular-nums; font-size: 12px; }
   .runs div:hover { background: var(--hover); }
   .runs div.on { background: var(--sel); }
@@ -118,8 +134,27 @@
       <div class="hint" id="err"></div>
     </div>
     <div class="panel" style="margin-top:12px">
+      <h2>All rates</h2>
+      <div class="muted" style="font-size:12px">Loads each bitstream, reads the BIOS training, runs BIST memtest, BIST scan and a host scan.</div>
+      <label class="f" id="camp-label">Builds (struck through: no bitstream yet)</label>
+      <div class="chips" id="camp-rates"></div>
+      <div class="row2">
+        <div><label class="f">BIST MiB per tap</label><input type="number" id="camp-mib" value="64" min="1" max="256"></div>
+        <div><label class="f">Host scan</label><select id="camp-host"><option value="1">yes</option><option value="0">no</option></select></div>
+      </div>
+      <button class="btn" id="camp-start">Measure all rates</button>
+      <button class="btn ghost" id="camp-stop" disabled>Stop</button>
+      <div class="hint" id="camp-state"></div>
+      <div class="camp" id="camp-results"></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
       <h2>Show</h2>
+      <div class="row2">
+        <select id="runs-src"><option value="all">All sources</option><option value="host">Host scans</option><option value="bist">BIST</option></select>
+        <select id="runs-rate"><option value="all">All rates</option></select>
+      </div>
       <div class="runs" id="runs"></div>
+      <div class="hint">× moves a run to runs\\_archive (nothing is deleted).</div>
     </div>
     <div class="panel" style="margin-top:12px" id="sim-panel" hidden>
       <h2>Build <span class="tag">sim</span></h2>
@@ -228,6 +263,43 @@ $("sim-load").onclick = async () => {
   poll();
 };
 
+// ---- all rates in one go ---------------------------------------------------------------
+S.campBuilds = []; S.campSel = null; S.campTick = 0; S.campState = "";
+async function loadCampBuilds() {
+  S.campBuilds = await api("/api/campaign/builds").catch(() => S.campBuilds);
+  if (S.campSel === null) S.campSel = new Set(S.campBuilds.filter((b) => b.bit).map((b) => b.key));
+  $("camp-rates").innerHTML = S.campBuilds.map((b) =>
+    `<button data-r="${b.key}" class="${S.campSel.has(b.key) && b.bit ? "on" : ""} ${b.bit ? "" : "nobit"}" ${b.bit ? "" : "disabled"} title="${b.dir}${b.wns_ns != null ? " · WNS " + b.wns_ns + " ns" : ""}">${b.rate}${b.odt !== 40 ? "·" + b.odt + "Ω" : ""}</button>`).join("")
+    || `<span class="muted">no builds\\bist_&lt;rate&gt; folders</span>`;
+}
+$("camp-rates").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const r = b.dataset.r;
+  if (S.campSel.has(r)) S.campSel.delete(r); else S.campSel.add(r);
+  b.classList.toggle("on", S.campSel.has(r));
+});
+$("camp-start").onclick = async () => {
+  const rates = S.campBuilds.filter((b) => b.bit && S.campSel.has(b.key)).map((b) => b.key);
+  try {
+    await api("/api/campaign/start", { rates, mib: +$("camp-mib").value, host: $("camp-host").value === "1" });
+    S.follow = true; $("camp-state").textContent = "";
+  } catch (e) { $("camp-state").textContent = e.message; }
+  poll();
+};
+$("camp-stop").onclick = () => api("/api/campaign/stop", {}).then(poll);
+function drawCampaign(C) {
+  const run = C.state === "running";
+  $("camp-start").disabled = run || S.status?.run.state === "running";
+  $("camp-stop").disabled = !run;
+  for (const x of $("camp-rates").querySelectorAll("button")) if (run) x.disabled = true;
+  if (C.state !== "idle")
+    $("camp-state").textContent = run ? `${C.rate ?? ""} MT/s · ${C.phase} · ${C.done}/${C.total} done`
+      : `${C.state}${C.message ? " (" + C.message + ")" : ""} · ${C.done}/${C.total} rates`;
+  $("camp-label").textContent = S.status?.link.sim ? "Simulator rates (host scan only)" : "Builds (struck through: no bitstream yet)";
+  for (const x of [$("camp-mib"), $("camp-host")]) x.disabled = run || !!S.status?.link.sim;
+  $("camp-results").innerHTML = (C.results || []).map((r) => `<div><b>${r.rate}</b> ${esc(r.note || "")}</div>`).join("");
+}
+
 // ---- status ------------------------------------------------------------------------
 async function poll() {
   let st;
@@ -247,12 +319,23 @@ async function poll() {
   $("b-run").innerHTML = `<span class="dot ${busy ? "busy" : R.state === "error" ? "err" : R.state === "done" ? "on" : ""}"></span>${esc(R.state)}`;
   $("b-run-s").textContent = busy && R.current ? `tap ${R.current[1]} · ${R.done}/${R.total}` : (R.message || (R.id ? `run ${R.id}` : ""));
   $("subtitle").textContent = "DDR3 read margin" + (B?.board ? ` · ${B.board}` : "");
-  $("start").disabled = busy || !L.connected;
+  const C = st.campaign || { state: "idle" };
+  const campRun = C.state === "running";
+  drawCampaign(C);
+  if (S.campMode !== !!L.sim) { S.campMode = !!L.sim; S.campSel = null; loadCampBuilds(); }   // SIM has its own rates
+  if (!campRun && (S.campTick++ % 25 === 0)) loadCampBuilds();       // builds finish while the page is open
+  if (S.campState !== C.state + (C.done ?? "")) {                    // a rate finished: new runs, new notes
+    S.campState = C.state + (C.done ?? ""); S.runsStamp = ""; S.rates = null;
+    if (!campRun) loadCampBuilds();
+  }
+  if (campRun) $("b-run-s").textContent = `all rates · ${C.rate ?? ""} MT/s · ${C.phase}`;
+  $("connect").disabled = campRun;
+  $("start").disabled = busy || campRun || !L.connected;
   $("stop").disabled = !busy;
   $("sim-panel").hidden = !L.sim;
   if (L.sim && !$("sim-rate").options.length) {
     $("sim-rate").innerHTML = st.sim_builds.rates.map((r) => `<option ${r === 800 ? "selected" : ""}>${r}</option>`).join("");
-    $("sim-odt").innerHTML = st.sim_builds.odt.map((r) => `<option ${r === 50 ? "selected" : ""}>${r}</option>`).join("");
+    $("sim-odt").innerHTML = st.sim_builds.odt.map((r) => `<option ${r === 40 ? "selected" : ""}>${r}</option>`).join("");
   }
   for (const x of [$("sim-rate"), $("sim-odt"), $("sim-load")]) x.disabled = busy;
   const logTxt = st.log.map((l) => `<span class="t">${l.t}</span> ${esc(l.msg)}`).join("\n");
@@ -262,8 +345,10 @@ async function poll() {
     const v = await api(`/api/runs/${R.id}`).catch(() => null);
     if (v) { if (v.state !== "running") S.cache[v.id] = v; S.shown = v; draw(); }
   }
-  if (!busy && (S.runs.length === 0 || S.runsStamp !== R.id + R.state)) {
-    S.runsStamp = R.id + R.state;
+  const rk = R.id + R.state + (C.done ?? "") + (L.sim ? "s" : "b");
+  if (!busy && (S.runs.length === 0 || S.runsStamp !== rk)) {
+    if (S.runsStamp && S.runsStamp.slice(-1) !== rk.slice(-1)) { S.shown = null; S.cache = {}; }   // switched SIM <-> board
+    S.runsStamp = rk;
     S.runs = await api("/api/runs").catch(() => []);
     drawRuns();
     if (S.tab !== "eye") draw();
@@ -276,11 +361,38 @@ async function getRun(id) {
 }
 
 function drawRuns() {
-  $("runs").innerHTML = S.runs.length ? S.runs.map((r) =>
-    `<div data-id="${esc(r.id)}" class="${S.shown?.id === r.id ? "on" : ""}">${esc(r.stamp.slice(5))} · <b>${r.rate_mts}</b> MT/s · ${r.source === "eyescan" ? "scan" : r.source === "bist" ? "BIST" : `${r.drive}/${r.odt} Ω`}${r.state !== "done" ? ` (${esc(r.state)})` : ""}${r.ident_ok === false ? ` <span style="color:var(--fail)">(ident ≠ csr)</span>` : ""}</div>`).join("")
-    : `<span class="muted">No runs</span>`;
+  const src = $("runs-src").value, rate = $("runs-rate").value;
+  const rates = [...new Set(S.runs.map((r) => r.rate_mts))].sort((a, b) => a - b);
+  const keep = $("runs-rate").value;
+  $("runs-rate").innerHTML = `<option value="all">All rates</option>` + rates.map((r) => `<option ${String(r) === keep ? "selected" : ""}>${r}</option>`).join("");
+  const list = S.runs.filter((r) => (src === "all" || (src === "bist" ? r.source === "bist" : r.source !== "bist"))
+                                  && (rate === "all" || String(r.rate_mts) === rate));
+  if (!list.length) { $("runs").innerHTML = `<span class="muted">No runs</span>`; return; }
+  const days = {};
+  for (const r of list) (days[r.stamp.slice(0, 10)] ??= []).push(r);
+  $("runs").innerHTML = Object.entries(days).map(([day, rs]) => {
+    rs.sort((a, b) => a.rate_mts - b.rate_mts || b.stamp.localeCompare(a.stamp));
+    const ids = rs.map((r) => r.id).join(" ");
+    return `<div class="day"><span>${esc(day)} · ${rs.length}</span><span class="x" data-arch="${esc(ids)}" title="Archive all ${rs.length} shown runs of this day">× day</span></div>` +
+      rs.map((r) => `<div data-id="${esc(r.id)}" class="${S.shown?.id === r.id ? "on" : ""}"><span class="x" data-arch="${esc(r.id)}" title="Archive this run">×</span>` +
+        `<b class="rt">${r.rate_mts}</b><span class="src">${r.source === "bist" ? "BIST" : r.source === "eyescan" ? "scan" : "host"}</span>` +
+        `${r.source === "bist" ? "" : `${r.drive}/${r.odt} Ω · `}${esc(r.stamp.slice(11))}` +
+        `${r.sim ? ` <span class="tag" style="margin:0 0 0 4px">sim</span>` : ""}${r.ident_ok === false ? ` <span class="tag" style="margin:0 0 0 4px">ident</span>` : ""}` +
+        `${r.state !== "done" ? ` (${esc(r.state)})` : ""}</div>`).join("");
+  }).join("");
 }
+$("runs-src").onchange = drawRuns;
+$("runs-rate").onchange = drawRuns;
 $("runs").addEventListener("click", async (e) => {
+  const x = e.target.closest("[data-arch]");
+  if (x) {
+    const ids = x.dataset.arch.split(" ");
+    try { await api("/api/runs/archive", { ids }); } catch (err) { $("err").textContent = err.message; return; }
+    if (S.shown && ids.includes(S.shown.id)) S.shown = null;
+    for (const id of ids) delete S.cache[id];
+    S.runs = await api("/api/runs").catch(() => []); drawRuns(); draw();
+    return;
+  }
   const d = e.target.closest("[data-id]"); if (!d) return;
   S.follow = false; S.shown = await getRun(d.dataset.id);
   S.tab = "eye";

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Thu Dec 10 13:17:27 2026
+| Date         : Sat Dec 12 18:43:47 2026
 | Host         : CC-Desktop running 64-bit major release  (build 9200)
 | Command      : report_utilization -file microphase_a7_lite_utilization_place.rpt
 | Design       : microphase_a7_lite
@@ -32,13 +32,13 @@ Table of Contents
 +----------------------------+------+-------+------------+-----------+-------+
 |          Site Type         | Used | Fixed | Prohibited | Available | Util% |
 +----------------------------+------+-------+------------+-----------+-------+
-| Slice LUTs                 | 5864 |     0 |          0 |     20800 | 28.19 |
-|   LUT as Logic             | 5543 |     0 |          0 |     20800 | 26.65 |
+| Slice LUTs                 | 5855 |     0 |          0 |     20800 | 28.15 |
+|   LUT as Logic             | 5534 |     0 |          0 |     20800 | 26.61 |
 |   LUT as Memory            |  321 |     0 |          0 |      9600 |  3.34 |
 |     LUT as Distributed RAM |  318 |     0 |            |           |       |
 |     LUT as Shift Register  |    3 |     0 |            |           |       |
-| Slice Registers            | 4749 |     0 |          0 |     41600 | 11.42 |
-|   Register as Flip Flop    | 4749 |     0 |          0 |     41600 | 11.42 |
+| Slice Registers            | 4757 |     0 |          0 |     41600 | 11.44 |
+|   Register as Flip Flop    | 4757 |     0 |          0 |     41600 | 11.44 |
 |   Register as Latch        |    0 |     0 |          0 |     41600 |  0.00 |
 | F7 Muxes                   |   42 |     0 |          0 |     16300 |  0.26 |
 | F8 Muxes                   |    0 |     0 |          0 |      8150 |  0.00 |
@@ -61,7 +61,7 @@ Table of Contents
 | 0     |            _ |       Reset |            - |
 | 0     |          Yes |           - |            - |
 | 4     |          Yes |           - |          Set |
-| 8     |          Yes |           - |        Reset |
+| 16    |          Yes |           - |        Reset |
 | 226   |          Yes |         Set |            - |
 | 4511  |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
@@ -73,27 +73,27 @@ Table of Contents
 +--------------------------------------------+------+-------+------------+-----------+-------+
 |                  Site Type                 | Used | Fixed | Prohibited | Available | Util% |
 +--------------------------------------------+------+-------+------------+-----------+-------+
-| Slice                                      | 2032 |     0 |          0 |      8150 | 24.93 |
-|   SLICEL                                   | 1432 |     0 |            |           |       |
-|   SLICEM                                   |  600 |     0 |            |           |       |
-| LUT as Logic                               | 5543 |     0 |          0 |     20800 | 26.65 |
-|   using O5 output only                     |    4 |       |            |           |       |
-|   using O6 output only                     | 4464 |       |            |           |       |
-|   using O5 and O6                          | 1075 |       |            |           |       |
+| Slice                                      | 2065 |     0 |          0 |      8150 | 25.34 |
+|   SLICEL                                   | 1429 |     0 |            |           |       |
+|   SLICEM                                   |  636 |     0 |            |           |       |
+| LUT as Logic                               | 5534 |     0 |          0 |     20800 | 26.61 |
+|   using O5 output only                     |    6 |       |            |           |       |
+|   using O6 output only                     | 4444 |       |            |           |       |
+|   using O5 and O6                          | 1084 |       |            |           |       |
 | LUT as Memory                              |  321 |     0 |          0 |      9600 |  3.34 |
 |   LUT as Distributed RAM                   |  318 |     0 |            |           |       |
 |     using O5 output only                   |    0 |       |            |           |       |
 |     using O6 output only                   |    0 |       |            |           |       |
 |     using O5 and O6                        |  318 |       |            |           |       |
 |   LUT as Shift Register                    |    3 |     0 |            |           |       |
-|     using O5 output only                   |    3 |       |            |           |       |
-|     using O6 output only                   |    0 |       |            |           |       |
+|     using O5 output only                   |    2 |       |            |           |       |
+|     using O6 output only                   |    1 |       |            |           |       |
 |     using O5 and O6                        |    0 |       |            |           |       |
-| Slice Registers                            | 4749 |     0 |          0 |     41600 | 11.42 |
-|   Register driven from within the Slice    | 2550 |       |            |           |       |
-|   Register driven from outside the Slice   | 2199 |       |            |           |       |
-|     LUT in front of the register is unused |  929 |       |            |           |       |
-|     LUT in front of the register is used   | 1270 |       |            |           |       |
+| Slice Registers                            | 4757 |     0 |          0 |     41600 | 11.44 |
+|   Register driven from within the Slice    | 2586 |       |            |           |       |
+|   Register driven from outside the Slice   | 2171 |       |            |           |       |
+|     LUT in front of the register is unused | 1045 |       |            |           |       |
+|     LUT in front of the register is used   | 1126 |       |            |           |       |
 +--------------------------------------------+------+-------+------------+-----------+-------+
 
 
@@ -162,7 +162,7 @@ Table of Contents
 | BUFGCTRL   |    5 |     0 |          0 |        32 | 15.63 |
 | BUFIO      |    0 |     0 |          0 |        20 |  0.00 |
 | MMCME2_ADV |    1 |     0 |          0 |         5 | 20.00 |
-| PLLE2_ADV  |    0 |     0 |          0 |         5 |  0.00 |
+| PLLE2_ADV  |    1 |     0 |          0 |         5 | 20.00 |
 | BUFMRCE    |    0 |     0 |          0 |        10 |  0.00 |
 | BUFHCE     |    0 |     0 |          0 |        72 |  0.00 |
 | BUFR       |    0 |     0 |          0 |        20 |  0.00 |
@@ -194,11 +194,11 @@ Table of Contents
 |  Ref Name  | Used | Functional Category |
 +------------+------+---------------------+
 | FDRE       | 4511 |        Flop & Latch |
-| LUT6       | 2349 |                 LUT |
-| LUT5       | 1084 |                 LUT |
+| LUT6       | 2353 |                 LUT |
+| LUT5       | 1081 |                 LUT |
 | LUT4       | 1069 |                 LUT |
 | LUT3       | 1000 |                 LUT |
-| LUT2       |  772 |                 LUT |
+| LUT2       |  771 |                 LUT |
 | RAMD32     |  482 |  Distributed Memory |
 | LUT1       |  344 |                 LUT |
 | CARRY4     |  331 |          CarryLogic |
@@ -211,9 +211,9 @@ Table of Contents
 | OBUFT      |   16 |                  IO |
 | ISERDESE2  |   16 |                  IO |
 | IDELAYE2   |   16 |                  IO |
+| FDCE       |   16 |        Flop & Latch |
 | RAMB36E1   |   11 |        Block Memory |
 | RAMB18E1   |    8 |        Block Memory |
-| FDCE       |    8 |        Flop & Latch |
 | BUFG       |    5 |               Clock |
 | OBUFTDS    |    4 |                  IO |
 | FDPE       |    4 |        Flop & Latch |
@@ -223,6 +223,7 @@ Table of Contents
 | OBUFDS     |    2 |                  IO |
 | IBUFDS     |    2 |                  IO |
 | XADC       |    1 |              Others |
+| PLLE2_ADV  |    1 |               Clock |
 | MMCME2_ADV |    1 |               Clock |
 | IDELAYCTRL |    1 |                  IO |
 | DNA_PORT   |    1 |              Others |

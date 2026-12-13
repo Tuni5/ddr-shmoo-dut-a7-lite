@@ -12,6 +12,12 @@ Sister project to the Arty S7 work in [ddr-shmoo](https://github.com/Tuni5/ddr-s
 | 3 | `3_server.bat` | Starts the `litex_server` bridge on COM12 at 460800 baud (`3_server.bat COM7` for another port) |
 | 4 | `4_term.bat` | BIOS console. Type `reboot` there |
 
+## Alle Raten (ab 12.12.2026)
+
+- Builds `builds\bist_<rate>` fuer 700, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400 MT/s. Erzeugt mit eigener PLL fuer die 200 MHz der IDELAYCTRL, damit die MMCM jede Rate exakt trifft. Die am 10.12. gemessenen Builds mit nur einer MMCM heissen `bist_800_1210` und `bist_2000_1210`.
+- `0_build_all.bat` baut alle Raten nacheinander in Vivado (etwa 10 Minuten je Rate, ohne Ausgabe im Fenster; Fortschritt in `builds\bist_<rate>\gateware\vivado.log`). Einzelne Raten: `0_build_all.bat 1400 1600`.
+- In der App (`5_gui.bat`) misst der Kasten "All rates" alle angehakten Raten in einem Durchgang: Bitstream laden, BIOS-Ausgabe als `boot.log` ablegen, BIST-Memtest, BIST-Scan, Host-Scan. Dafuer muss `3_server.bat` laufen und das JTAG-Kabel stecken. Zusammenfassung in `app\runs\campaign_<Zeit>.json`, je Rate eine Zeile in `app\runs\rate_notes.json`.
+
 ## Build `builds\bist_800`
 
 - LiteX target `microphase_a7_lite`, variant 35t, built through `app\tools\a7lite_build.py`: BIST, XADC, DNA, and the same false paths as on the Arty. Speed grade -1, because the part's real grade can't be verified.

@@ -1,4 +1,16 @@
 {
-  "800": "memtest OK · BIST 3x64 MiB OK",
-  "2000": "memtest OK · BIST 3x64 MiB OK · frank"
+  "800": "BIOS memtest OK · BIST 3x64 MiB OK · load window 12 taps / 13 taps · 58 °C",
+  "2000": "BIOS memtest OK · BIST 3x64 MiB OK · load window 3 taps / 3 taps · 61 °C · frank",
+  "700": "BIOS memtest OK · BIST 3x64 MiB OK · load window 14 taps / 14 taps · 50 °C",
+  "1000": "BIOS memtest OK · BIST 3x64 MiB OK · load window 9 taps / 8 taps · 55 °C",
+  "1200": "BIOS memtest OK · BIST 3x64 MiB OK · load window 7 taps / 7 taps · 58 °C",
+  "1400": "BIOS memtest OK · BIST 3x64 MiB OK · load window 5 taps / 5 taps · 59 °C",
+  "1600": "BIOS memtest OK · BIST 3x64 MiB OK · load window 4 taps / 4 taps · 60 °C",
+  "1800": "BIOS memtest OK · BIST 3x64 MiB OK · load window 3 taps / 3 taps · 62 °C",
+  "2200": "BIOS memtest OK · BIST 3x64 MiB OK · load window 4 taps / 5 taps · 64 °C · frank",
+  "2400": "error: [WinError 10053] Eine bestehende Verbindung wurde softwaregesteuert\r\ndurch den Hostcomputer abgebrochen",
+  "800_odt50": "ODT 50 Ω · BIOS memtest OK · BIST 3x64 MiB OK · load window 12 taps / 11 taps · 56 °C",
+  "800_odt60": "ODT 60 Ω · BIOS memtest OK · BIST 3x64 MiB OK · load window 12 taps / 13 taps · 55 °C",
+  "2000_odt50": "ODT 50 Ω · BIOS memtest OK · BIST 3x64 MiB OK · load window 3 taps / 3 taps · 60 °C · frank",
+  "2000_odt60": "ODT 60 Ω · BIOS memtest OK · BIST 3x64 MiB OK · load window 3 taps / 3 taps · 60 °C · frank"
 }

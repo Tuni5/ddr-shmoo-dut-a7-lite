@@ -18,7 +18,7 @@
             "--variant",
             "35t",
             "--sys-clk-freq",
-            "250e6",
+            "250.000000e6",
             "--uart-name",
             "crossover+uartbone",
             "--uart-baudrate",
@@ -32,7 +32,7 @@
             "--csr-csv",
             "csr.csv"
         ],
-        "cwd": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000"
+        "cwd": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000"
     },
     "platform": {
         "name": "microphase_a7_lite",
@@ -46,22 +46,22 @@
         "cpu_variant": "standard"
     },
     "files": {
-        "output_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000",
-        "gateware_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/gateware",
-        "software_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/software",
-        "csr_csv": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/csr.csv",
-        "csr_json": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/csr.json",
+        "output_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000",
+        "gateware_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/gateware",
+        "software_dir": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/software",
+        "csr_csv": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/csr.csv",
+        "csr_json": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/csr.json",
         "csr_svd": null,
-        "build_log": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/litex.log",
-        "bitstream": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/gateware/microphase_a7_lite.bit",
-        "bios": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/a7lite_2000/software/bios/bios.bin",
+        "build_log": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/litex.log",
+        "bitstream": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/gateware/microphase_a7_lite.bit",
+        "bios": "/sessions/rcw-01uzbobovwftnljwyny5bqbn/work/gen_2000/software/bios/bios.bin",
         "analyzer_csv": null
     },
     "build": {
         "run": false,
         "status": "succeeded",
-        "started": "2026-12-10T12:54:08",
-        "finished": "2026-12-10T12:54:09",
-        "duration_s": 1.2
+        "started": "2026-12-12T15:43:02",
+        "finished": "2026-12-12T15:43:03",
+        "duration_s": 1.6
     }
 }

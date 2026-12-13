@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date             : Thu Dec 10 13:18:03 2026
+| Date             : Sat Dec 12 18:44:18 2026
 | Host             : CC-Desktop running 64-bit major release  (build 9200)
 | Command          : report_power -file microphase_a7_lite_power.rpt
 | Design           : microphase_a7_lite
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.490        |
+| Total On-Chip Power (W)  | 0.635        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.415        |
-| Device Static (W)        | 0.074        |
+| Dynamic (W)              | 0.560        |
+| Device Static (W)        | 0.075        |
 | Effective TJA (C/W)      | 2.8          |
-| Max Ambient (C)          | 83.6         |
-| Junction Temperature (C) | 26.4         |
+| Max Ambient (C)          | 83.2         |
+| Junction Temperature (C) | 26.8         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,23 +52,24 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.027 |        9 |       --- |             --- |
-| Slice Logic              |     0.017 |    12395 |       --- |             --- |
-|   LUT as Logic           |     0.014 |     5543 |     20800 |           26.65 |
+| Clocks                   |     0.028 |       10 |       --- |             --- |
+| Slice Logic              |     0.017 |    12403 |       --- |             --- |
+|   LUT as Logic           |     0.015 |     5534 |     20800 |           26.61 |
 |   CARRY4                 |    <0.001 |      331 |      8150 |            4.06 |
-|   Register               |    <0.001 |     4749 |     41600 |           11.42 |
+|   Register               |    <0.001 |     4757 |     41600 |           11.44 |
 |   LUT as Distributed RAM |    <0.001 |      318 |      9600 |            3.31 |
 |   F7/F8 Muxes            |    <0.001 |       42 |     32600 |            0.13 |
 |   LUT as Shift Register  |    <0.001 |        3 |      9600 |            0.03 |
 |   Others                 |     0.000 |       13 |       --- |             --- |
-| Signals                  |     0.023 |    10384 |       --- |             --- |
+| Signals                  |     0.022 |    10368 |       --- |             --- |
 | Block RAM                |     0.028 |       15 |        50 |           30.00 |
 | MMCM                     |     0.119 |        1 |         5 |           20.00 |
+| PLL                      |     0.146 |        1 |         5 |           20.00 |
 | DSPs                     |     0.004 |        4 |        90 |            4.44 |
 | I/O                      |     0.195 |       54 |       250 |           21.60 |
 | XADC                     |     0.002 |        1 |       --- |             --- |
-| Static Power             |     0.074 |          |           |                 |
-| Total                    |     0.490 |          |           |                 |
+| Static Power             |     0.075 |          |           |                 |
+| Total                    |     0.635 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -78,8 +79,8 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.123 |       0.112 |      0.010 |       NA    | Unspecified | NA         |
-| Vccaux    |       1.800 |     0.126 |       0.113 |      0.013 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.140 |       0.129 |      0.011 |       NA    | Unspecified | NA         |
+| Vccaux    |       1.800 |     0.197 |       0.184 |      0.013 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -131,17 +132,18 @@ Table of Contents
 2.2 Clock Constraints
 ---------------------
 
-+-------------+-------------+-----------------+
-| Clock       | Domain      | Constraint (ns) |
-+-------------+-------------+-----------------+
-| clk50       | clk50       |            20.0 |
-| crg_clkout0 | crg_clkout0 |            10.0 |
-| crg_clkout1 | crg_clkout1 |             2.5 |
-| crg_clkout2 | crg_clkout2 |             2.5 |
-| crg_clkout3 | crg_clkout3 |             5.0 |
-| dna_clk     | dna_clk     |            20.0 |
-| mmcm_fb     | mmcm_fb     |            20.0 |
-+-------------+-------------+-----------------+
++--------------------+--------------------+-----------------+
+| Clock              | Domain             | Constraint (ns) |
++--------------------+--------------------+-----------------+
+| clk50              | clk50              |            20.0 |
+| crg_s7mmcm_clkout0 | crg_s7mmcm_clkout0 |            10.0 |
+| crg_s7mmcm_clkout1 | crg_s7mmcm_clkout1 |             2.5 |
+| crg_s7mmcm_clkout2 | crg_s7mmcm_clkout2 |             2.5 |
+| crg_s7pll_clkout   | crg_s7pll_clkout   |             5.0 |
+| dna_clk            | dna_clk            |            20.0 |
+| s7mmcm_mmcm_fb     | s7mmcm_mmcm_fb     |            20.0 |
+| s7pll_pll_fb       | s7pll_pll_fb       |            20.0 |
++--------------------+--------------------+-----------------+
 
 
 3. Detailed Reports
@@ -153,7 +155,7 @@ Table of Contents
 +----------------------------+-----------+
 | Name                       | Power (W) |
 +----------------------------+-----------+
-| microphase_a7_lite         |     0.415 |
+| microphase_a7_lite         |     0.560 |
 |   IOBUF                    |     0.004 |
 |   IOBUFDS                  |     0.004 |
 |     OBUFTDS                |     0.003 |
